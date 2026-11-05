@@ -16,7 +16,7 @@ async function profile_edit_email(req, res, prisma) {
 			sameSite: is_production ? 'none' : 'lax',
 			secure: is_production
 		})
-		await change_email(new_email, code)
+		await change_email({ email: new_email, code })
 		res.status(200).json({ message: 'Email edited successfully.' })
 	} catch (error) {
 		console.log(error)

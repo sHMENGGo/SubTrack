@@ -1,7 +1,7 @@
 name: subtrack-cron
 on:
   schedule:
-    - cron: '*/14 * * * *'   # wake-up ping, every 14 min, all day
+    - cron: '*/14 6-18 * * *'   # wake-up ping, every 14 min between 6 and 18, all day
     - cron: '0 17 * * *'     # daily job, 17:00 UTC = 1:00 AM PHT
   workflow_dispatch: {}
 

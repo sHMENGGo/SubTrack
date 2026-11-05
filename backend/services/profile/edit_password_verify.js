@@ -17,7 +17,7 @@ async function profile_edit_password_verify(req, res, prisma) {
       const user = await prisma.user.findUnique({ where: {id: req.user.id } })
       if(user.email !== email) return res.status(401).json({ message: 'Invalid email.' })
       
-      const password_matched = bcrypt.compare(current_password, user.password)
+      const password_matched = await bcrypt.compare(current_password, user.password)
       if(!password_matched) return res.status(401).json({ message: 'Invalid current password.' })
 
       const password_hash = await bcrypt.hash(new_password, 11)
@@ -35,14 +35,12 @@ async function profile_edit_password_verify(req, res, prisma) {
             secure: is_production
          })
 
-      } else { res.status(400).json({ message: 'Invalid code.' }) }
+         return res.status(201).json({ message: 'Password updated successfully.' })
 
-      
-
-      res.status(201).json({ message: 'Password changed successfully.' })
+      } else { return res.status(400).json({ message: 'Invalid code.' }) }
    } catch (error) {
       console.log(error)
-      res.status(500).json({ message: 'Error changing password.' })
+      return res.status(500).json({ message: 'Error changing password.' })
    }
 }
 

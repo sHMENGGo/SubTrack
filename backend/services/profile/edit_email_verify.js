@@ -19,7 +19,7 @@ async function profile_edit_email_verify(req, res, prisma) {
 				where: { id: req.user.id },
 				data: { email: new_email }
 			})
-			await delete_cache(`profile:${req,user.id}`)
+			await delete_cache(`profile:${req.user.id}`)
 
 			res.clearCookie('verification_token_email', {
 				httpOnly: true,
@@ -27,12 +27,11 @@ async function profile_edit_email_verify(req, res, prisma) {
 				secure: is_production
 			})
 
-		} else { res.status(401).json({ message: 'Invalid token.' }) }
-
-		res.status(200).json({ message: 'Email edited successfully.' })
+			return res.status(201).json({ message: 'Email updated successfully.' })
+		} else { return res.status(401).json({ message: 'Invalid token.' }) }
 	} catch (error) {
 		console.log(error)
-		res.status(500).json({ message: 'Error editing email.' })
+		return res.status(500).json({ message: 'Error editing email.' })
 	}
 }
 

@@ -32,36 +32,35 @@ async function register(req, res, prisma) {
 }
 
 async function register_verify(req, res, prisma) {
-   const { code, name, password, email } = req.body
+   const { code, name, password } = req.body
    const verification_token = req.cookies.verification_token
 
    if(!verification_token) return res.status(400).json({ message: 'No code sent.' })
    if(typeof code !== 'string' || code.trim().length === 0) return res.status(400).json({ message: 'Invalid code.' })  
    if(typeof name !== 'string' || name.trim().length === 0) return res.status(400).json({ message: 'Invalid name.' })  
    if(typeof password !== 'string' || password.trim().length === 0) return res.status(400).json({ message: 'Invalid password.' })  
-   if(typeof email !== 'string' || email.trim().length === 0) return res.status(400).json({ message: 'Invalid email.' })  
 
    try {
       const password_hash = await bcrypt.hash(password, 11)
       const decoded = jwt.verify(verification_token, process.env.JWT_SECRET)
       if(decoded.code === code){
          await prisma.user.create({data: {
-         name: name, 
-         password: password_hash, 
-         email: email
-      }})
+            name: name, 
+            password: password_hash, 
+            email: decoded.email
+         }})
 
-      res.clearCookie('verification_token', {
-         httpOnly: true,
-         sameSite: is_production ? 'none' : 'lax',
-			secure: is_production
-      })
+         res.clearCookie('verification_token', {
+            httpOnly: true,
+            sameSite: is_production ? 'none' : 'lax',
+            secure: is_production
+         })
          
-      } else { res.status(400).json({ message: 'Invalid code.' }) }
-      res.status(201).json({ message: 'Account registered successfully.' })
+         return res.status(201).json({ message: 'Account registered successfully.' })
+      } else { return res.status(400).json({ message: 'Invalid code.' }) }
    } catch (error) {
       console.log(error)
-      res.status(500).json({ message: 'Error registering user.' })
+      return res.status(500).json({ message: 'Error registering user.' })
    }
 }
 
