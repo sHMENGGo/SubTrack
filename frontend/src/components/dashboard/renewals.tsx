@@ -17,20 +17,27 @@ export default function Renewals() {
    }, [])
 
    return (
-      <main className="bg-(--surface-2) rounded-lg p-4 border max-h-55 overflow-hidden border-(--border) gap-3 flex flex-col">
-         <h1 className="text-lg">Upcoming Renewals</h1>
-         {renewals.length !== 0 ? renewals.map(renewal => (
-            <div key={renewal.id} className="flex items-center border-b p-1 border-(--border) relative" >
-               <div className="w-2 h-2 aspect-square rounded-full mr-2" style={{background: renewal.category.color_hex}}></div>
-               <h1 className="text-base truncate" >{renewal.name}</h1>
-               <div className=" absolute right-0 flex gap-2 md:gap-4 " >
-                  <h2 className="text-sm" >{renewal.month} {renewal.day}</h2>
-                  <h2 className="text-sm" >{renewal.currency === 'PHP' ? '₱' : '$'} {renewal.amount}</h2>
+      <section className="surface-card flex max-h-80 flex-col gap-3 overflow-hidden p-5">
+         <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-(--text-primary)">Upcoming Renewals</h2>
+            <span className="text-xs text-(--text-muted)">Next 7 days</span>
+         </div>
+         <div className="flex flex-col gap-2 overflow-y-auto pr-1">
+            {renewals.length !== 0 ? renewals.map(renewal => (
+               <div key={renewal.id} className="flex items-center justify-between gap-3 rounded-xl border border-(--border) bg-(--surface-2)/50 px-3 py-2.5">
+                  <div className="flex min-w-0 items-center gap-2">
+                     <div className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: renewal.category?.color_hex || 'var(--fill-accent)' }} />
+                     <p className="truncate text-sm font-medium text-(--text-primary)">{renewal.name}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3 text-xs text-(--text-muted) sm:text-sm">
+                     <span>{renewal.month} {renewal.day}</span>
+                     <span className="font-medium text-(--text-secondary)">{renewal.currency === 'PHP' ? '₱' : '$'} {renewal.amount}</span>
+                  </div>
                </div>
-            </div>
-         )) : (
-            <h2 className="place-self-center text-lg" >No upcoming renewals.</h2>
-         )}
-      </main>
+            )) : (
+               <p className="py-6 text-center text-sm text-(--text-muted)">No upcoming renewals.</p>
+            )}
+         </div>
+      </section>
    )
 }

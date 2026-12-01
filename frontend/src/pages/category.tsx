@@ -12,7 +12,13 @@ export default function Category() {
    const [cat_to_delete, set_cat_to_delete] = useState<any | null>(null)
 
    return (
-      <main className="flex w-full h-full justify-center" >
+      <main className="flex h-full w-full flex-col gap-6">
+         <section className="space-y-1">
+            <p className="text-sm font-medium text-(--fill-accent)">Organize</p>
+            <h1 className="page-title">Categories</h1>
+            <p className="text-sm text-(--text-muted)">Group subscriptions and keep spending organized.</p>
+         </section>
+         <div className="flex w-full justify-center">
          {/* Category cards */}
          <CategoryGet
             refresh={refresh}
@@ -46,6 +52,7 @@ export default function Category() {
                category={cat_to_delete}
             />
          )}
+         </div>
       </main>
    )
 }

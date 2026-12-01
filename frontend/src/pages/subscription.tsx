@@ -12,7 +12,12 @@ export default function Subscription() {
    const [sub_to_delete, set_sub_to_delete] = useState<any | null>(null)
 
    return (
-      <main className="flex flex-col gap-4 w-full h-full overflow-x-hidden overflow-y-auto" >
+      <main className="flex h-full w-full flex-col gap-6 overflow-x-hidden overflow-y-auto">
+         <section className="space-y-1">
+            <p className="text-sm font-medium text-(--fill-accent)">Manage</p>
+            <h1 className="page-title">Subscriptions</h1>
+            <p className="text-sm text-(--text-muted)">Add, filter, and track all your recurring payments.</p>
+         </section>
          {/* Subscription List */}
          <SubscriptionGet 
             open={()=> set_show_add_sub(true)}

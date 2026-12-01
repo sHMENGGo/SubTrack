@@ -84,8 +84,7 @@ export default function BudgetGet(props:any) {
             {/* Budget summary progress */}
             <section className="w-full">
                <section className="flex justify-between items-end">
-                  <div className={` ${window.innerWidth < 768 ? 'flex-col text-nowrap items-start' : ''} justify-between w-1/2 items-center`} >
-                  </div>
+                  <div className="flex w-1/2 flex-col items-start justify-between text-nowrap sm:flex-row sm:items-center" />
                </section>
                {/* Progress */}
                <div className="w-full h-2 bg-(--surface-1) rounded-full relative">

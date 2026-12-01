@@ -1,262 +1,228 @@
-
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { faRightFromBracket, faEye, faEyeSlash, faUser, faBell, faExclamation, faBars, faCircleCheck, faMagnifyingGlassChart, faClock } from "@fortawesome/free-solid-svg-icons"
-import { useNavigate } from "react-router"
+import { faRightFromBracket, faUser, faBell, faExclamation, faBars, faCircleCheck, faMagnifyingGlassChart, faClock, faXmark } from "@fortawesome/free-solid-svg-icons"
+import { NavLink, useLocation, useNavigate } from "react-router"
+import { createPortal } from "react-dom"
 import { custom_fetch } from "../services/api"
 import { useState, useEffect } from "react"
 import toast from "react-hot-toast"
 
+type Popup = '' | 'menu' | 'notif' | 'logout'
+
 export default function Header() {
    const navigate = useNavigate()
-   const [show_popup, set_show_popup] = useState('')
+   const location = useLocation()
+   const [show_popup, set_show_popup] = useState<Popup>('')
 
-
-   // Logout
    const [loading, set_loading] = useState(false)
-   const logout = async (e: React.FormEvent)=> {
+   const logout = async (e: React.MouseEvent) => {
       e.preventDefault()
       set_loading(true)
       try {
          const data = await custom_fetch('logout')
          navigate('/login')
          toast.success(data.message)
-      } catch(err: any) {
+      } catch (err: any) {
          toast.error(err.message)
          console.log('Error logout: ', err)
+      } finally {
+         set_loading(false)
       }
-      finally {set_loading(false)}
    }
 
-   // Notification color and icon based on urgency
-   const type_color:any = {
+   const type_color: Record<string, string> = {
       ONE_WEEK_BEFORE: 'text-(--fill-accent)',
       THREE_DAYS_BEFORE: 'text-(--fill-safe)',
       ONE_DAY_BEFORE: 'text-(--fill-warning)',
       DUE_TODAY: 'text-(--fill-danger)',
    }
-   const notif_icon:any = {
+   const notif_icon: Record<string, any> = {
       ONE_WEEK_BEFORE: faCircleCheck,
       THREE_DAYS_BEFORE: faBell,
       ONE_DAY_BEFORE: faClock,
       DUE_TODAY: faExclamation,
    }
 
-   // Notifications
    const [notif_count, set_notif_count] = useState(0)
    const [notifications, set_notifications] = useState<any[]>([])
-   const get_notifications = async ()=> {
+   const get_notifications = async () => {
       try {
          const data = await custom_fetch('notification')
-         set_notifications(data.formatted_notifications)
-         set_notif_count(data.notif_count)
+         set_notifications(data.formatted_notifications || [])
+         set_notif_count(data.notif_count || 0)
       } catch (err: any) {
          toast.error(err.message)
          console.log('Error getting notifications: ', err)
       }
    }
-   useEffect(()=> { get_notifications() }, [])
 
-   // Mark all as read
+   useEffect(() => {
+      get_notifications()
+   }, [location.pathname])
+
+   useEffect(() => {
+      set_show_popup('')
+   }, [location.pathname])
+
    const [marking_all, set_marking_all] = useState(false)
-   const mark_all = async ()=> {
+   const mark_all = async () => {
       set_marking_all(true)
       try {
          const data = await custom_fetch('notification/mark_all_as_read', { method: 'PUT' })
-         await get_notifications() // single, deliberate refetch — no race
+         await get_notifications()
          console.log(data.message)
       } catch (err: any) {
          toast.error(err.message)
          console.log('Error marking all notifications as read: ', err)
-      }
-      finally {set_marking_all(false)}
-   }
-
-   // Get current credentials
-   const[name, set_name] = useState('')
-   const[email, set_email] = useState('')
-   const[edit_profile, set_edit_profile] = useState(false)
-   useEffect(()=> {
-      const get_profile = async ()=> {
-         try {
-            const data = await custom_fetch('profile')
-            set_name(data.name)
-            set_email(data.email)
-         } catch (err: any) {
-            toast.error(err.message)
-            console.log('Error marking all notifications as read: ', err)
-         }
-      }
-      get_profile()
-   }, [edit_profile])
-
-   // Edit profile
-   const[show_password, set_show_password] = useState(false)
-   const[new_name, set_new_name] = useState('')
-   const[new_email, set_new_email] = useState('')
-   const[current_password, set_current_password] = useState('')
-   const[new_password, set_new_password] = useState('')
-   const[saving_changes, set_saving_changes] = useState(false)
-   useEffect(()=> {
-      set_new_name(name)
-      set_new_email(email)
-   }, [name, email, show_popup])
-   const save_profile = async (e: any)=> {
-      e.preventDefault()
-      set_saving_changes(true)
-      try {
-         const data = await custom_fetch('edit/profile', {
-            method: 'PUT',
-            body: JSON.stringify({ new_name, new_email, current_password, new_password })
-         })
-         toast.success(data.message)
-         set_edit_profile(false)
-      } catch (err: any) {
-         toast.error(err.message)
-         console.log('Error editing profile: ', err)
-      } finally { 
-         set_saving_changes(false) 
-         set_current_password('')
-         set_new_password('')
+      } finally {
+         set_marking_all(false)
       }
    }
 
+   const nav_items = [
+      { to: '/dashboard', label: 'Dashboard' },
+      { to: '/subscription', label: 'Subscriptions' },
+      { to: '/category', label: 'Categories' },
+      { to: '/budget', label: 'Budget' },
+      { to: '/history', label: 'History' },
+   ]
+
+   const nav_link_class = ({ isActive }: { isActive: boolean }) =>
+      `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${isActive ? 'bg-(--surface-2) text-(--text-primary)' : 'text-(--text-secondary) hover:bg-(--surface-2)/70 hover:text-(--text-primary)'}`
 
    return (
-      <main className=" lg:px-8 gap-8 py-2 rounded-lg w-full flex justify-between " >
-         <div className="flex" >
-            <p className="font-semibold text-lg md:text-xl lg:text-2xl text-(--text-primary)" >$ubTrack</p>
-            <FontAwesomeIcon icon={faMagnifyingGlassChart} className=' text-(--text-primary) text-2xl ' />
+      <header className="sticky top-0 z-40 border-b border-(--border) bg-(--page-bg)/85 backdrop-blur-xl">
+         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+            <button onClick={() => navigate('/dashboard')} className="flex items-center gap-2 rounded-lg text-left">
+               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-(--fill-accent)/15 text-(--fill-accent)">
+                  <FontAwesomeIcon icon={faMagnifyingGlassChart} />
+               </span>
+               <div className="leading-tight">
+                  <p className="text-base font-bold tracking-tight text-(--text-primary) sm:text-lg">$ubTrack</p>
+                  <p className="hidden text-xs text-(--text-muted) sm:block">Subscription tracker</p>
+               </div>
+            </button>
+
+            <nav className="hidden items-center gap-1 md:flex">
+               {nav_items.map((item) => (
+                  <NavLink key={item.to} to={item.to} className={nav_link_class}>
+                     {item.label}
+                  </NavLink>
+               ))}
+            </nav>
+
+            <div className="flex items-center gap-2">
+               <button
+                  onClick={() => navigate('/profile')}
+                  className="hidden h-10 w-10 items-center justify-center rounded-xl border border-(--border) bg-(--surface-1) text-(--text-secondary) transition hover:text-(--text-primary) sm:inline-flex"
+                  aria-label="Profile"
+               >
+                  <FontAwesomeIcon icon={faUser} />
+               </button>
+
+               <div className="relative">
+                  <button
+                     onClick={() => set_show_popup(prev => prev === 'notif' ? '' : 'notif')}
+                     className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-(--border) bg-(--surface-1) text-(--text-secondary) transition hover:text-(--text-primary)"
+                     aria-label="Notifications"
+                  >
+                     <FontAwesomeIcon icon={faBell} />
+                  </button>
+                  {notif_count > 0 && (
+                     <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-(--fill-danger) px-1.5 py-0.5 text-center text-[10px] font-bold leading-none text-white">
+                        {notif_count > 99 ? '99+' : notif_count}
+                     </span>
+                  )}
+               </div>
+
+               <button
+                  onClick={() => set_show_popup(prev => prev === 'logout' ? '' : 'logout')}
+                  className="hidden h-10 w-10 items-center justify-center rounded-xl border border-(--border) bg-(--surface-1) text-(--text-secondary) transition hover:text-(--fill-danger) sm:inline-flex"
+                  aria-label="Logout"
+               >
+                  <FontAwesomeIcon icon={faRightFromBracket} />
+               </button>
+
+               <button
+                  onClick={() => set_show_popup(prev => prev === 'menu' ? '' : 'menu')}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-(--border) bg-(--surface-1) text-(--text-secondary) transition hover:text-(--text-primary) md:hidden"
+                  aria-label="Menu"
+               >
+                  <FontAwesomeIcon icon={show_popup === 'menu' ? faXmark : faBars} />
+               </button>
+            </div>
          </div>
 
-         {/* Mobile */}
-         {window.innerWidth < 768 && (
-            <section className="flex gap-2 items-center" >
-               <FontAwesomeIcon icon={faUser} onClick={()=> {navigate('/profile', {replace: true})}}  className="text-(--text-primary) text-lg cursor-pointer hover:text-(--text-secondary) active:text-(--text-primary) " />
-               <div className="relative" >
-                  {notif_count !== 0 && (<h1 className="absolute text-sm md:text-md lg:text-lg -right-2 -top-2 p-[0.2rem] rounded-full bg-(--fill-danger) " >{notif_count}</h1>)}
-                  <FontAwesomeIcon icon={faBell} onClick={()=> set_show_popup(prev => prev === 'notif' ? '' : 'notif')}  className="text-(--text-primary) text-xl cursor-pointer hover:text-(--text-secondary) active:text-(--text-primary) " />
-               </div>
-
-               <FontAwesomeIcon onClick={()=> set_show_popup(prev => prev === 'menu' ? '' : 'menu')} icon={faBars} className="text-(--text-primary) text-2xl cursor-pointer active:text-(--text-secondary) " />
-               {show_popup === 'menu' && (
-                  <div className="absolute right-0 top-15 w-2/3 border border-(--border) bg-(--surface-1) flex flex-col gap-3 rounded text-(--text-primary) p-2 *:border-b *:border-(--border) *:p-1 z-50" >
-                     <button onClick={()=> {navigate('/dashboard', {replace: true}); set_show_popup('')}}  className="text-(--text-primary) hover:text-(--text-secondary) transition-colors duration-200" >Dashboard</button>
-                     <button onClick={()=> {navigate('/subscription', {replace: true}); set_show_popup('')}}  className="text-(--text-primary) hover:text-(--text-secondary) transition-colors duration-200" >Subscription</button>
-                     <button onClick={()=> {navigate('/category', {replace: true}); set_show_popup('')}}  className="text-(--text-primary) hover:text-(--text-secondary) transition-colors duration-200" >Category</button>
-                     <button onClick={()=> {navigate('/budget', {replace: true}); set_show_popup('')}}  className="text-(--text-primary) hover:text-(--text-secondary) transition-colors duration-200" >Budget</button>
-                     <button onClick={()=> {navigate('/history', {replace: true}); set_show_popup('')}}  className="text-(--text-primary) hover:text-(--text-secondary) transition-colors duration-200" >History</button>
-                     <button onClick={()=> {set_show_popup(prev => prev === 'logout' ? '' : 'logout')}}  className="text-(--text-primary) hover:text-(--text-secondary) transition-colors duration-200" ><FontAwesomeIcon icon={faRightFromBracket} /> Logout</button>
+         {show_popup === 'menu' && (
+            <div className="border-t border-(--border) bg-(--page-bg)/95 px-4 py-3 md:hidden sm:px-6">
+               <nav className="flex flex-col gap-1">
+                  {nav_items.map((item) => (
+                     <NavLink key={item.to} to={item.to} className={nav_link_class}>
+                        {item.label}
+                     </NavLink>
+                  ))}
+                  <div className="mt-2 grid grid-cols-2 gap-2 border-t border-(--border) pt-3">
+                     <button onClick={() => navigate('/profile')} className="rounded-lg border border-(--border) bg-(--surface-1) px-3 py-2 text-sm text-(--text-secondary)">
+                        <FontAwesomeIcon icon={faUser} className="mr-2" />Profile
+                     </button>
+                     <button onClick={() => set_show_popup('logout')} className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+                        <FontAwesomeIcon icon={faRightFromBracket} className="mr-2" />Logout
+                     </button>
                   </div>
-               )}
-            </section>
+               </nav>
+            </div>
          )}
 
-         {/* Tablet and larger */}
-         {window.innerWidth >= 768 && (
-            <section className=" gap-3 lg:gap-5 flex items-center text-base " >
-               <button onClick={()=> navigate('/dashboard', {replace: true})}  className="text-(--text-primary) hover:text-(--text-secondary) transition-colors duration-200" >Dashboard</button>
-               <button onClick={()=> navigate('/subscription', {replace: true})}  className="text-(--text-primary) hover:text-(--text-secondary) transition-colors duration-200" >Subscription</button>
-               <button onClick={()=> navigate('/category', {replace: true})}  className="text-(--text-primary) hover:text-(--text-secondary) transition-colors duration-200" >Category</button>
-               <button onClick={()=> navigate('/budget', {replace: true})}  className="text-(--text-primary) hover:text-(--text-secondary) transition-colors duration-200" >Budget</button>
-               <button onClick={()=> navigate('/history', {replace: true})}  className="text-(--text-primary) hover:text-(--text-secondary) transition-colors duration-200" >History</button>
-               <FontAwesomeIcon icon={faUser} onClick={()=> {navigate('/profile', {replace: true})}}  className="text-(--text-primary) text-lg cursor-pointer hover:text-(--text-secondary) active:text-(--text-primary) " />
-               <div className="relative" >
-                  {notif_count !== 0 && (<h1 className="absolute text-[0.8rem] -right-2 -top-2 px-2 rounded-full bg-(--fill-danger) " >{notif_count}</h1>)}
-                  <FontAwesomeIcon icon={faBell} onClick={()=> set_show_popup(prev => prev === 'notif' ? '' : 'notif')}  className="text-(--text-primary) text-lg cursor-pointer hover:text-(--text-secondary) active:text-(--text-primary) " />
+         {show_popup === 'logout' && createPortal(
+            <div onClick={() => set_show_popup('')} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4">
+               <div onClick={(e) => e.stopPropagation()} className="surface-card w-full max-w-sm p-6">
+                  <h2 className="text-lg font-semibold text-(--text-primary)">Log out?</h2>
+                  <p className="mt-1 text-sm text-(--text-muted)">You can sign back in anytime.</p>
+                  <div className="mt-5 flex justify-end gap-3">
+                     <button onClick={() => set_show_popup('')} className="rounded-lg border border-(--border) bg-(--surface-2) px-4 py-2 text-sm text-(--text-secondary) hover:text-(--text-primary)">Cancel</button>
+                     <button onClick={logout} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500">{loading ? 'Logging out...' : 'Logout'}</button>
+                  </div>
                </div>
-               <FontAwesomeIcon icon={faRightFromBracket} onClick={()=> set_show_popup(prev => prev === 'logout' ? '' : 'logout')}  className="text-(--text-primary) text-lg cursor-pointer hover:text-(--text-secondary) active:text-(--text-primary) " />
-            </section>
+            </div>,
+            document.body
          )}
 
-         {/* Show logout confirmation */}
-         {show_popup === 'logout' && (
-            <section onClick={()=> set_show_popup('')}  className="absolute top-0 left-0 w-full h-screen bg-black/50 z-50 flex justify-center items-center" >
-               <div onClick={(e)=> e.stopPropagation()}  className="bg-(--surface-1) p-8 rounded-lg flex flex-col gap-4" >
-                  <h1 className="text-sm font-semibold" >Are you sure you want to logout?</h1>
-                  <section className="flex gap-4 justify-center" >
-                     <h1 onClick={()=> set_show_popup('')}  className="bg-(--surface-2) px-4 py-2 rounded-lg hover:bg-(--border) transition-all duration-200 cursor-pointer text-sm" >Cancel</h1>
-                     <h1 onClick={logout}  className="bg-red-700 px-4 py-2 rounded-lg text-(--text-primary) hover:bg-red-500 transition-all duration-200 cursor-pointer text-sm" >{loading ? 'Logging out...' : 'Logout'}</h1>
-                  </section>
-               </div>
-            </section>
-         )}
-         {/* Show notifications */}
          {show_popup === 'notif' && (
-            <section className="absolute w-9/10 md:w-1/3 h-2/3 flex flex-col border border-(--border) bg-(--surface-1) rounded-lg right-4 top-16 gap-2 overflow-y-auto overflow-x-hidden z-50" >
-               <div className="flex justify-between p-2 " >
-                  <h1 className="text-xl" >Notifications</h1>
-                  <p onClick={mark_all}  className="text-(--fill-accent) cursor-pointer hover:text-blue-400 active:text-(--fill-accent) " >{marking_all ? 'Marking...' : 'Mark all as read'}</p>
-               </div>
-               <div>
-                  {notifications.length !== 0 ? notifications.map(notif => (
-                     <div key={notif.notify_at}  className={` ${notif.is_read ? 'opacity-50' : 'opacity-100'} border-b border-(--border) p-2 pr-4 flex items-center gap-2 justify-between `} >
-                        <div className="flex gap-2 items-center" >
-                           <FontAwesomeIcon className={`${type_color[notif.type] || 'text-(--border)'} text-xl`} icon={notif_icon[notif.type]} />
-                              <div className="flex flex-col" >
-                                 <h1 className="font-semibold text-sm" >{notif.subscription.name}</h1>
-                                 <h2 className="text-sm" >{notif.message}</h2>
+            <>
+               <div className="fixed inset-0 z-40" onClick={() => set_show_popup('')} />
+               <section className="surface-card absolute right-4 top-[calc(100%+0.5rem)] z-50 flex max-h-[70vh] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden">
+                  <div className="flex items-center justify-between border-b border-(--border) px-4 py-3">
+                     <div>
+                        <h2 className="text-base font-semibold text-(--text-primary)">Notifications</h2>
+                        <p className="text-xs text-(--text-muted)">Stay on top of renewals</p>
+                     </div>
+                     <button onClick={mark_all} className="text-xs font-medium text-(--fill-accent) hover:text-blue-400">
+                        {marking_all ? 'Marking...' : 'Mark all read'}
+                     </button>
+                  </div>
+                  <div className="overflow-y-auto">
+                     {notifications.length !== 0 ? notifications.map((notif, idx) => (
+                        <div key={notif.notify_at || idx} className={`${notif.is_read ? 'opacity-60' : 'opacity-100'} flex items-start justify-between gap-3 border-b border-(--border) px-4 py-3 last:border-b-0`}>
+                           <div className="flex min-w-0 gap-3">
+                              <span className={`mt-0.5 ${type_color[notif.type] || 'text-(--text-muted)'}`}>
+                                 <FontAwesomeIcon icon={notif_icon[notif.type] || faBell} />
+                              </span>
+                              <div className="min-w-0">
+                                 <p className="truncate text-sm font-semibold text-(--text-primary)">{notif.subscription?.name}</p>
+                                 <p className="text-xs text-(--text-muted)">{notif.message}</p>
                               </div>
+                           </div>
+                           <div className="shrink-0 text-right">
+                              <p className="text-xs font-medium text-(--text-primary)">{notif.subscription?.currency === 'PHP' ? '₱' : '$'} {notif.amount}</p>
+                              <p className="text-xs text-(--text-muted)">{notif.month} {notif.day}</p>
+                           </div>
                         </div>
-                        <div className="flex flex-col items-end" >
-                           <h1 className="text-sm" >{notif.subscription.currency === 'PHP' ? '₱' : '$'} {notif.amount}</h1>
-                           <h1 className="text-sm" >{notif.month} {notif.day}</h1>
-                        </div>
-                     </div>
-                  )) : (
-                     <h2 className='text-xl mt-10 place-self-center' >No notification.</h2>
-                  )}
-               </div>
-            </section>
-         )}
-
-         {/* Show profile email and password for edit */}
-         {show_popup === 'profile' && (
-            <section className="absolute w-9/10 md:w-2/5 flex flex-col border border-(--border) bg-(--surface-1) rounded-lg right-4 top-16 gap-4 overflow-y-auto overflow-x-hidden z-50 p-4 items-center" >
-               <h1 className="text-xl" >Profile</h1>
-               <div className="flex flex-col md:flex-row justify-center flex-wrap gap-4" >
-                  {/* Current name */}
-                  <div>
-                     <label htmlFor="name" className="block text-sm font-medium text-(--text-muted) mb-1.5" >Name</label>
-                     <input type="text" id="name" value={new_name} disabled={!edit_profile} onChange={(e) => set_name(e.target.value)}  className={` ${edit_profile ? 'opacity-100' : 'opacity-50'} w-full px-4 py-2.5 rounded-lg text-sm`} />
+                     )) : (
+                        <div className="px-4 py-10 text-center text-sm text-(--text-muted)">No notifications.</div>
+                     )}
                   </div>
-
-                  {/* Current email */}
-                  <div>
-                     <label htmlFor="email" className="block text-sm font-medium text-(--text-muted) mb-1.5" >Email</label>
-                     <input type="email" id="email" value={new_email} disabled={!edit_profile} onChange={(e) => set_email(e.target.value)}  className={` ${edit_profile ? 'opacity-100' : 'opacity-50'} w-full px-4 py-2.5 rounded-lg text-sm`} />
-                  </div>
-                
-                  {/* Current password */}
-                  {edit_profile && (
-                     <div className='relative' >
-                        <label htmlFor="password" className="block text-sm font-medium text-(--text-muted) mb-1.5" >Current Password</label>
-                        <input type={show_password ? 'text' : 'password'} id="password" value={current_password} onChange={(e) => set_current_password(e.target.value)}  className="w-full px-4 py-2.5 rounded-lg text-sm" />
-                        {show_password ? (
-                           <FontAwesomeIcon icon={faEye} onClick={()=> set_show_password(false)}  className='text-(--text-muted) text-sm absolute right-2 top-[55%] cursor-pointer hover:text-(--text-secondary) ' />
-                        ) : (
-                           <FontAwesomeIcon icon={faEyeSlash} onClick={()=> set_show_password(true)}  className='text-(--text-muted) text-sm absolute right-2 top-[55%] cursor-pointer hover:text-(--text-secondary) ' />
-                        )}
-                     </div>
-                  )}
-
-                  {/* New password */}
-                  {edit_profile && (
-                     <div className='relative' >
-                        <label htmlFor="password" className="block text-sm font-medium text-(--text-muted) mb-1.5" >New Password</label>
-                        <input type={show_password ? 'text' : 'password'} id="password" value={new_password} onChange={(e) => set_new_password(e.target.value)}  className="w-full px-4 py-2.5 rounded-lg text-sm" />
-                        {show_password ? (
-                           <FontAwesomeIcon icon={faEye} onClick={()=> set_show_password(false)}  className='text-(--text-muted) text-sm absolute right-2 top-[55%] cursor-pointer hover:text-(--text-secondary) ' />
-                        ) : (
-                           <FontAwesomeIcon icon={faEyeSlash} onClick={()=> set_show_password(true)}  className='text-(--text-muted) text-sm absolute right-2 top-[55%] cursor-pointer hover:text-(--text-secondary) ' />
-                        )}
-                     </div>
-                  )}
-
-                  {edit_profile && ( <button onClick={(e)=> save_profile(e)}  className="w-full mt-2 bg-(--fill-safe) text-(--text-primary) font-semibold py-2.5 rounded-lg hover:bg-green-400 active:bg-(--fill-safe) transition-all duration-200 text-sm" >{saving_changes ? 'Saving Changes...' : 'Save Changes'}</button> )}
-                  <button onClick={()=> set_edit_profile(!edit_profile)}  className="w-full mt-2 bg-blue-700 text-(--text-primary) font-semibold py-2.5 rounded-lg hover:bg-blue-500 active:bg-blue-700 transition-all duration-200 text-sm" >{edit_profile ? 'Cancel' : 'Edit'}</button>
-               </div>
-            </section>
+               </section>
+            </>
          )}
-      </main>
+      </header>
    )
 }

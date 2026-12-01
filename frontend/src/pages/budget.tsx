@@ -45,7 +45,12 @@ export default function Budget() {
    }
 
    return (
-      <main className="flex flex-col gap-4 w-full h-full justify-center py-4 " >
+      <main className="flex h-full w-full flex-col gap-6">
+         <section className="space-y-1">
+            <p className="text-sm font-medium text-(--fill-accent)">Plan</p>
+            <h1 className="page-title">Budget</h1>
+            <p className="text-sm text-(--text-muted)">Set monthly limits and track spending by category.</p>
+         </section>
          {/* Category budgets */}
          <BudgetGet 
             set_refresh={set_refresh}

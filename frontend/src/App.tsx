@@ -11,13 +11,13 @@ import Profile from "./pages/profile"
 import Toaster from "./components/toaster"
 
 function App() {
-  	return (	
-		<main className="w-full min-h-screen bg-(--page-bg) overflow-y-auto overflow-x-hidden md:text-shift-up ">
+	return (
+		<div className="min-h-screen bg-(--page-bg) text-(--text-primary)">
 			<BrowserRouter>
 				<Routes>
 					<Route path="/" element={<Login />} />
 					<Route path="/login" element={<Login />} />
-					<Route element={<Layout/>} >
+					<Route element={<Layout />}>
 						<Route path="/dashboard" element={<Dashboard />} />
 						<Route path="/subscription" element={<Subscription />} />
 						<Route path="/category" element={<Category />} />
@@ -28,8 +28,8 @@ function App() {
 				</Routes>
 			</BrowserRouter>
 			<Toaster />
-		</main>
-  	)
+		</div>
+	)
 }
 
 export default App

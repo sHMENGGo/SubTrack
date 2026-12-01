@@ -32,37 +32,38 @@ export default function LoginForm(props: any) {
    }
 
    return (
-      <main>
-         <div className="text-center mb-8">
-            <h1 className="text-xl font-bold tracking-tight ">Welcome back</h1>
-            <h2 className="text-sm mt-2" >Please enter your details to sign in.</h2>
+      <div className="mx-auto w-full max-w-md">
+         <div className="mb-8">
+            <h2 className="text-2xl font-bold tracking-tight text-(--text-primary)">Welcome back</h2>
+            <p className="mt-2 text-sm text-(--text-muted)">Sign in to manage your subscriptions and budgets.</p>
          </div>
          <form onSubmit={login} className="flex flex-col gap-5">
-            {/* Email Input */}
             <div>
-               <label htmlFor="email" className="block text-sm font-medium text-(--text-muted) mb-1.5" >Email</label>
-               <input type="email" id="email" value={email} onChange={(e) => set_email(e.target.value)} placeholder="name@example.com" required autoFocus  className="w-full px-4 py-2.5 rounded-lg text-sm" />
+               <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-(--text-secondary)">Email</label>
+               <input type="email" id="email" value={email} onChange={(e) => set_email(e.target.value)} placeholder="name@example.com" required autoFocus className="w-full rounded-xl px-4 py-3 text-sm" />
             </div>
-            {/* Password Input */}
-            <div className='relative' >
-               <label htmlFor="password" className="block text-sm font-medium text-(--text-muted) mb-1.5" >Password</label>
-               <input type={show_password ? 'text' : 'password'} id="password" value={password} onChange={(e) => set_password(e.target.value)} placeholder="••••••••" required  className="w-full px-4 py-2.5 rounded-lg text-sm" />
-               {show_password ? (
-                  <FontAwesomeIcon icon={faEye} onClick={()=> set_show_password(false)}  className='text-(--text-muted) text-sm absolute right-2 top-[55%] cursor-pointer hover:text-(--text-secondary) ' />
-               ) : (
-                  <FontAwesomeIcon icon={faEyeSlash} onClick={()=> set_show_password(true)}  className='text-(--text-muted) text-sm absolute right-2 top-[55%] cursor-pointer hover:text-(--text-secondary) ' />
-               )}
+            <div>
+               <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-(--text-secondary)">Password</label>
+               <div className="relative">
+                  <input type={show_password ? 'text' : 'password'} id="password" value={password} onChange={(e) => set_password(e.target.value)} placeholder="••••••••" required className="w-full rounded-xl px-4 py-3 pr-11 text-sm" />
+                  <button type="button" onClick={() => set_show_password(!show_password)} className="absolute right-3 top-1/2 -translate-y-1/2 text-(--text-muted) hover:text-(--text-primary)" aria-label={show_password ? 'Hide password' : 'Show password'}>
+                     <FontAwesomeIcon icon={show_password ? faEye : faEyeSlash} />
+                  </button>
+               </div>
             </div>
-            <div className="flex items-center justify-between mt-1">
-               <label className="flex items-center gap-2 cursor-pointer group">
-                  <input type="checkbox" checked={remember_me} onChange={(e) => set_remember_me(e.target.checked)}  className="w-4 h-4 rounded cursor-pointer transition-colors" />
-                  <span className="text-(--text-muted) group-hover:text-blue-500 transition-colors text-sm md:text-[1rem] " >Remember me</span>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+               <label className="flex items-center gap-2 text-sm text-(--text-muted)">
+                  <input type="checkbox" checked={remember_me} onChange={(e) => set_remember_me(e.target.checked)} className="h-4 w-4 rounded" />
+                  <span>Remember me</span>
                </label>
-               <p onClick={()=> props.set_show_form('forgot')}  className=" text-sm md:text-sm font-semibold text-(--fill-accent) hover:text-blue-400 active:text-(--fill-accent) cursor-pointer transition-colors">Forgot Password?</p>
+               <button type="button" onClick={() => props.set_show_form('forgot')} className="text-left text-sm font-semibold text-(--fill-accent) hover:text-blue-400">Forgot password?</button>
             </div>
-            <button type="submit"  className="w-full mt-2 bg-(--fill-accent) text-(--text-primary) font-semibold py-2.5 rounded-lg hover:bg-blue-500 active:bg-(--fill-accent) transition-all duration-200 text-sm" >{loading ? 'Signing in...' : 'Sign in'}</button>
+            <button type="submit" disabled={loading} className="mt-1 w-full rounded-xl bg-(--fill-accent) px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:opacity-70">{loading ? 'Signing in...' : 'Sign in'}</button>
          </form>
-         <p className="text-center text-sm text-(--text-muted) mt-8 flex justify-center flex-nowrap" >Don't have an account?<span onClick={()=> {props.set_show_form('register'); props.clear_reg_input()}}  className="font-semibold text-blue-700 hover:text-blue-500 transition-colors ml-1 cursor-pointer" >Register here</span></p>
-      </main>
+         <p className="mt-8 text-center text-sm text-(--text-muted)">
+            Don't have an account?{' '}
+            <button type="button" onClick={() => { props.set_show_form('register'); props.clear_reg_input?.() }} className="font-semibold text-(--fill-accent) hover:text-blue-400">Register here</button>
+         </p>
+      </div>
    )
 }

@@ -28,7 +28,7 @@ export default function Progress({
    return (
       <main key={id} className="w-full">
          <section className="flex justify-between items-end">
-            <div className={`flex ${page === 'budget' && window.innerWidth < 768 ? 'flex-col text-nowrap items-start' : ''} justify-between w-1/2 items-center`} >
+            <div className={`flex ${page === 'budget' ? 'flex-col items-start text-nowrap sm:flex-row sm:items-center' : 'items-center'} w-1/2 justify-between`} >
                <h1 style={{ color: page === 'budget' ? color : 'var(--text-primary)' }}  className={` ${page === 'budget' ? 'text-lg' : 'text-sm'} truncate`} >{name}</h1>
                {page === 'budget' && <h2 className="text-sm" >{symbol} {current} of {symbol} {max}</h2>}
             </div>

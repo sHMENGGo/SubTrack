@@ -17,22 +17,21 @@ export default function Notifications() {
    }, [])
 
    return (
-      <main className=" bg-(--surface-2) border border-(--border) rounded-lg p-4 gap-3 flex flex-col max-h-50 overflow-x-hidden w-full">
-         <h1 className="text-lg" >Notifications</h1>
-         <div>
+      <section className="surface-card flex max-h-80 w-full flex-col gap-3 overflow-hidden p-5">
+         <h2 className="text-lg font-semibold text-(--text-primary)">Today&apos;s Notifications</h2>
+         <div className="flex flex-col gap-2 overflow-y-auto pr-1">
             {notifications.length !== 0 ? notifications.map(notif => (
-               <div key={notif.id} className="border-b border-(--border) p-1 flex justify-between w-full" >
-                  <div className="flex gap-2" >
-                     <h1 className="text-base" >{notif.subscription.name}</h1>
-                     <h2 className="text-sm" >{notif.message}</h2>
+               <div key={notif.id} className="flex items-start justify-between gap-3 rounded-xl border border-(--border) bg-(--surface-2)/50 px-3 py-2.5">
+                  <div className="min-w-0">
+                     <p className="truncate text-sm font-medium text-(--text-primary)">{notif.subscription?.name}</p>
+                     <p className="text-xs text-(--text-muted)">{notif.message}</p>
                   </div>
-                  
-                  <h1 className="text-sm" >{notif.subscription.currency === 'PHP' ? '₱' : '$'} {notif.subscription.amount}</h1>
+                  <p className="shrink-0 text-xs font-medium text-(--text-secondary) sm:text-sm">{notif.subscription?.currency === 'PHP' ? '₱' : '$'} {notif.subscription?.amount}</p>
                </div>
             )) : (
-               <h2 className="place-self-center text-lg " >No notification today.</h2>
+               <p className="py-6 text-center text-sm text-(--text-muted)">No notifications today.</p>
             )}
          </div>
-      </main>
+      </section>
    )
 }

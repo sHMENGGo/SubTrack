@@ -44,56 +44,64 @@ export default function History() {
    }, [filter_category, filter_days])
 
    return (
-      <main className="flex flex-col gap-4 w-full h-full" >
-         {/* Totals */}
-         <section className="flex justify-around gap-4 " >
-            <div className="bg-(--surface-1) flex flex-col items-center p-2 rounded-lg w-full border-(--border) " >
-               <h2 className="text-sm text-center" >Amount Paid This Month</h2>
-               <h1 className="text-xl text-center" >₱ {month_amount.php} {window.innerWidth < 768 ? (<br/>) : '|'} $ {month_amount.usd}</h1>
+      <div className="flex w-full flex-col gap-6">
+         <section className="space-y-1">
+            <p className="text-sm font-medium text-(--fill-accent)">Records</p>
+            <h1 className="page-title">Payment History</h1>
+            <p className="text-sm text-(--text-muted)">Review past payments and filter by date or category.</p>
+         </section>
+
+         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="surface-card p-5">
+               <p className="text-sm text-(--text-muted)">Amount Paid This Month</p>
+               <p className="mt-2 text-2xl font-bold text-(--text-primary)">₱ {month_amount?.php ?? 0}</p>
+               <p className="text-sm text-(--text-secondary)">$ {month_amount?.usd ?? 0}</p>
             </div>
-            <div className="bg-(--surface-1) flex flex-col items-center p-2 rounded-lg w-full border-(--border) " >
-               <h2 className="text-sm text-center" >Amount Paid This Year</h2>
-               <h1 className="text-xl text-center" >₱ {year_amount.php} {window.innerWidth < 768 ? (<br/>) : '|'} $ {year_amount.usd}</h1>
+            <div className="surface-card p-5">
+               <p className="text-sm text-(--text-muted)">Amount Paid This Year</p>
+               <p className="mt-2 text-2xl font-bold text-(--text-primary)">₱ {year_amount?.php ?? 0}</p>
+               <p className="text-sm text-(--text-secondary)">$ {year_amount?.usd ?? 0}</p>
             </div>
          </section>
-         {/* Filter */}
-         <section className="flex gap-4 w-full" >
-            <select value={filter_days} onChange={(e)=> set_filter_days(e.target.value)}  className="px-2 py-2.5 rounded-lg text-sm w-full md:w-fit" >
-               <option value="30" >Last 30 days</option>
-               <option value="90" >Last 90 days</option>
-               <option value="year" >This Year</option>
+
+         <section className="surface-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+            <select value={filter_days} onChange={(e) => set_filter_days(e.target.value)} className="w-full rounded-xl px-3 py-2.5 text-sm sm:w-52">
+               <option value="30">Last 30 days</option>
+               <option value="90">Last 90 days</option>
+               <option value="year">This Year</option>
                <option value="">All</option>
             </select>
-            <select value={filter_category} onChange={(e) => set_filter_category(e.target.value === "" ? "" : Number(e.target.value))}  className="px-2 py-2.5 rounded-lg text-sm w-full md:w-fit " >
-               <option value="" >Category: All</option>
+            <select value={filter_category} onChange={(e) => set_filter_category(e.target.value === "" ? "" : Number(e.target.value))} className="w-full rounded-xl px-3 py-2.5 text-sm sm:w-56">
+               <option value="">Category: All</option>
                {categories.map((category) => (
                   <option key={category.id} value={category.id}>{category.name}</option>
                ))}
                <option value={0}>None</option>
             </select>
          </section>
-         {/* History list */}
-         <section className="flex flex-col">
-            {Object.keys(formatted_histories).length !== 0 ? Object.entries(formatted_histories).map(([group_label, histories]) => (
-               <div key={group_label}>
-                  <h2 className="text-lg" >{group_label}</h2>
-                  {histories.map((history: any) => (
-                     <div key={history.id} className="grid grid-cols-4 grid-rows-1 items-center px-4 py-3 border-b border-(--border) ml-1 md:ml-4 " >
-                        <div className="flex justify-around flex-col md:flex-row col-span-2 gap-1" >
-                           <h1 className="text-sm" >{history.month_day}</h1>
-                           <h1 className="text-sm" >{history.subscription.name}</h1>
+         <section className="surface-card overflow-hidden">
+            {Object.keys(formatted_histories).length !== 0 ? Object.entries(formatted_histories).map(([group_label, histories]: [string, any]) => (
+               <div key={group_label} className="border-b border-(--border) last:border-b-0">
+                  <div className="bg-(--surface-2)/40 px-4 py-3 sm:px-5">
+                     <h2 className="text-sm font-semibold uppercase tracking-wide text-(--text-muted)">{group_label}</h2>
+                  </div>
+                  <div className="divide-y divide-(--border)">
+                     {histories.map((history: any) => (
+                        <div key={history.id} className="grid gap-2 px-4 py-3 sm:grid-cols-[auto_1fr_auto_auto] sm:items-center sm:gap-4 sm:px-5">
+                           <p className="text-sm text-(--text-muted)">{history.month_day}</p>
+                           <p className="font-medium text-(--text-primary)">{history.subscription?.name}</p>
+                           <span style={{ background: history.subscription?.category?.color_hex || 'var(--surface-3)' }} className="inline-flex w-fit rounded-full px-2.5 py-1 text-xs font-medium text-white/90">
+                              {history.subscription?.category?.name || 'Uncategorized'}
+                           </span>
+                           <p className="text-sm font-semibold text-(--text-primary) sm:text-right">{history.currency === 'PHP' ? '₱' : '$'}{Number(history.amount).toFixed(2)}</p>
                         </div>
-                        <div className="flex flex-col md:flex-row col-span-2 justify-around gap-1" >
-                           <h2 style={{background: history.subscription.category?.color_hex || 'var(--border)' }} className="rounded-full place-self-center px-2 w-fit text-sm" >{history.subscription.category?.name || 'Uncategorized'}</h2>
-                           <h1 className="text-sm place-self-center" >{history.currency === 'PHP' ? '₱' : '$'}{Number(history.amount).toFixed(2)}</h1>
-                        </div>
-                     </div>
-                  ))}
+                     ))}
+                  </div>
                </div>
             )) : (
-               <h2 className=" place-self-center text-xl text-center w-full" >No History.</h2>
+               <div className="px-4 py-12 text-center text-sm text-(--text-muted)">No history found.</div>
             )}
          </section>
-      </main>
+      </div>
    )
 }

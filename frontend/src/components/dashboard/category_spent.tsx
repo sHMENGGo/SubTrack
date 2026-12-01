@@ -27,14 +27,13 @@ export default function CategorySpent() {
 
 
    return (
-      <main className="bg-(--surface-2) rounded-lg p-4 border border-(--border) flex flex-col gap-3">
-         <div className="flex justify-between items-center" >
-            <h1 className="text-lg" >Spend by Category</h1>
-            {/* Toggle button */}
-            <div onClick={()=> set_toggle(toggle === 'PHP' ? 'USD' : 'PHP')}  className="p-1 px-3 gap-6 rounded-full bg-(--surface-1) flex items-center justify-around relative cursor-pointer" >
-               <div className={` ${toggle === 'PHP' ? 'left-[1%]' : 'left-[48%]'} bg-(--fill-accent) w-1/2 h-9/10 absolute rounded-full transition-all`} ></div>
-               <h1 className="z-10 text-sm" >PHP</h1>
-               <h1 className="z-10 text-sm" >USD</h1>
+      <section className="surface-card flex flex-col gap-4 p-5">
+         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="text-lg font-semibold text-(--text-primary)">Spend by Category</h2>
+            <div onClick={() => set_toggle(toggle === 'PHP' ? 'USD' : 'PHP')} className="relative flex w-full max-w-44 cursor-pointer items-center rounded-full border border-(--border) bg-(--surface-2) p-1 text-sm">
+               <div className={`${toggle === 'PHP' ? 'translate-x-0' : 'translate-x-full'} absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-(--fill-accent) transition-transform`} />
+               <span className="relative z-10 w-1/2 py-1 text-center text-(--text-primary)">PHP</span>
+               <span className="relative z-10 w-1/2 py-1 text-center text-(--text-primary)">USD</span>
             </div>
          </div>
 
@@ -63,6 +62,6 @@ export default function CategorySpent() {
          }) : (
             <h2 className="place-self-center text-lg " >No Category or spent this month.</h2>
          )}
-      </main>
+      </section>
    )
 }

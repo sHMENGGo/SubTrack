@@ -68,37 +68,46 @@ export default function Dashboard() {
    }, [])
 
    return (
-      <main className="w-full bg-(--page-bg) gap-4 flex flex-col h-full" >
-         <section className=" h-fit w-full gap-4 flex flex-col md:flex-row" >
-            <div className="bg-(--surface-1) rounded-lg p-4 w-full gap-2 flex flex-col" >
-               <h2>Monthly Spend</h2>
-               <h1 className=" text-2xl " >₱ {monthly_php} <span className="text-(--text-muted)" >|</span> $ {monthly_usd}</h1>
+      <div className="flex w-full flex-col gap-6">
+         <section className="space-y-1">
+            <p className="text-sm font-medium text-(--fill-accent)">Overview</p>
+            <h1 className="page-title">Dashboard</h1>
+            <p className="text-sm text-(--text-muted)">Track spending, renewals, and budget health at a glance.</p>
+         </section>
+
+         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="surface-card p-5">
+               <p className="text-sm text-(--text-muted)">Monthly Spend</p>
+               <p className="mt-3 text-2xl font-bold text-(--text-primary)">₱ {monthly_php}</p>
+               <p className="text-sm text-(--text-secondary)">$ {monthly_usd}</p>
             </div>
-            <div className="bg-(--surface-1) rounded-lg p-4 w-full gap-2 flex flex-col" >
-               <h2>Active Subscriptions</h2>
-               <h1 className=" text-2xl" >{active_subs}</h1>
+            <div className="surface-card p-5">
+               <p className="text-sm text-(--text-muted)">Active Subscriptions</p>
+               <p className="mt-3 text-3xl font-bold text-(--text-primary)">{active_subs}</p>
+               <p className="text-sm text-(--text-secondary)">Currently tracked</p>
             </div>
-            <div className="bg-(--surface-1) rounded-lg p-4 w-full gap-2 flex flex-col" >
-               <h2>Due in 7 days</h2>
-               <h1 className="text-2xl" >{due_1_week}</h1>
+            <div className="surface-card p-5">
+               <p className="text-sm text-(--text-muted)">Due in 7 Days</p>
+               <p className="mt-3 text-3xl font-bold text-(--text-primary)">{due_1_week}</p>
+               <p className="text-sm text-(--text-secondary)">Upcoming renewals</p>
             </div>
-            <div className="bg-(--surface-1) rounded-lg p-4 w-full gap-2 flex flex-col" >
-               <h2>Total Budget</h2>
-               <h1 className="text-2xl" >₱ {php_budget} <br />$ {usd_budget}</h1>
+            <div className="surface-card p-5">
+               <p className="text-sm text-(--text-muted)">Total Budget</p>
+               <p className="mt-3 text-2xl font-bold text-(--text-primary)">₱ {php_budget}</p>
+               <p className="text-sm text-(--text-secondary)">$ {usd_budget}</p>
             </div>
          </section>
 
-         <section className="grid grid-cols-1 md:grid-cols-5 gap-4 items-start" >
-            <div className="flex flex-col md:col-span-3 gap-4">
-               <Renewals/>
-               <CategorySpent/>
+         <section className="grid grid-cols-1 gap-4 xl:grid-cols-5">
+            <div className="flex flex-col gap-4 xl:col-span-3">
+               <Renewals />
+               <CategorySpent />
             </div>
-
-            <div className="flex flex-col gap-4 md:col-span-2  w-full">
-               <Notifications/>
+            <div className="flex flex-col gap-4 xl:col-span-2">
+               <Notifications />
                <Budget />
             </div>
          </section>
-      </main>
+      </div>
    )
 }

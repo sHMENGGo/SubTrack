@@ -9,75 +9,40 @@ export default function Login() {
    const [show_form, set_show_form] = useState('login')
 
    return (
-      <main className=" bg-(--page-bg) min-h-screen flex flex-col lg:flex-row items-center lg:p-4 gap-4 relative">
-         {/* Info */}
-         <section className='lg:w-2/3 h-full border border-(--border) flex flex-col gap-6 bg-(--surface-1) lg:rounded-2xl p-4 ' >
-            <div className='flex text-4xl font-bold mb-2 ' >
-               <h1 className='text-xl' >$ubTrack</h1>
-               <FontAwesomeIcon icon={faMagnifyingGlassChart} className=' text-(--text-primary) text-xl' />
-            </div>
-            <h1 className='text-2xl font-semibold ' >Never lose track of what you're paying for</h1>
-            <h2 className='text-sm' >SubTrack keeps every subscription in one place. See what's due, watch your spending against a budget, and get notified before a renewal catches you off guard.</h2>
-            <div className='flex gap-4' >
-               <FontAwesomeIcon icon={faListCheck} className='text-xl text-green-500 bg-(--border) p-1 rounded-lg ' />
-               <div className='text-sm' >
-                  <h1>List every subscription</h1>
-                  <h2>All your recurring payments in one organized view.</h2>
+      <main className="min-h-screen bg-(--page-bg) px-4 py-6 sm:px-6 lg:px-8">
+         <div className="mx-auto grid min-h-[calc(100vh-3rem)] w-full max-w-7xl items-stretch gap-6 lg:grid-cols-[1.35fr_1fr]">
+            <section className="surface-card flex flex-col justify-center gap-6 p-6 sm:p-8 lg:p-10">
+               <div className="flex items-center gap-2 text-(--text-primary)">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-(--fill-accent)/15 text-(--fill-accent)">
+                     <FontAwesomeIcon icon={faMagnifyingGlassChart} />
+                  </span>
+                  <h1 className="text-xl font-bold tracking-tight sm:text-2xl">$ubTrack</h1>
                </div>
-            </div>
-            <div className='flex gap-4 text-sm' >
-               <FontAwesomeIcon icon={faWallet} className='text-xl text-amber-700 bg-(--border) p-1 rounded-lg ' />
-               <div className='text-sm' >
-                  <h1>Track your budget</h1>
-                  <h2>Set monthly limits per category and watch them in real time.</h2>
+               <div className="space-y-3">
+                  <p className="text-sm font-medium uppercase tracking-[0.18em] text-(--fill-accent)">Subscription control</p>
+                  <h2 className="max-w-2xl text-3xl font-bold tracking-tight text-(--text-primary) sm:text-4xl">Never lose track of what you are paying for.</h2>
+                  <p className="max-w-2xl text-sm leading-relaxed text-(--text-secondary) sm:text-base">Keep every subscription in one place, monitor spend against budgets, and get reminders before renewals catch you off guard.</p>
                </div>
-            </div>
-            <div className='flex gap-4' >
-               <FontAwesomeIcon icon={faTriangleExclamation} className='text-xl text-(--fill-warning) bg-(--border) p-1 rounded-lg ' />
-               <div className='text-sm' >
-                  <h1>Catch overspending early</h1>
-                  <h2>Know the moment expenses go over budget, not after.</h2>
+               <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="surface-panel p-4"><div className="mb-2 inline-flex rounded-lg bg-(--fill-safe)/15 p-2 text-(--fill-safe)"><FontAwesomeIcon icon={faListCheck} /></div><h3 className="font-semibold text-(--text-primary)">Organized subscriptions</h3><p className="mt-1 text-sm text-(--text-muted)">All recurring payments in one clear view.</p></div>
+                  <div className="surface-panel p-4"><div className="mb-2 inline-flex rounded-lg bg-amber-500/15 p-2 text-amber-300"><FontAwesomeIcon icon={faWallet} /></div><h3 className="font-semibold text-(--text-primary)">Budget awareness</h3><p className="mt-1 text-sm text-(--text-muted)">Track limits by category in real time.</p></div>
+                  <div className="surface-panel p-4"><div className="mb-2 inline-flex rounded-lg bg-yellow-500/15 p-2 text-yellow-300"><FontAwesomeIcon icon={faTriangleExclamation} /></div><h3 className="font-semibold text-(--text-primary)">Early overspend alerts</h3><p className="mt-1 text-sm text-(--text-muted)">Spot risk before month-end surprises.</p></div>
+                  <div className="surface-panel p-4"><div className="mb-2 inline-flex rounded-lg bg-(--fill-accent)/15 p-2 text-(--fill-accent)"><FontAwesomeIcon icon={faBell} /></div><h3 className="font-semibold text-(--text-primary)">Renewal reminders</h3><p className="mt-1 text-sm text-(--text-muted)">Avoid surprise charges from forgotten plans.</p></div>
                </div>
-            </div>
-            <div className='flex gap-4' >
-               <FontAwesomeIcon icon={faBell} className='text-xl text-(--fill-accent) bg-(--border) p-1 rounded-lg ' />
-               <div className='text-sm' >
-                  <h1>Get renewal reminders</h1>
-                  <h2>Never get surprised by a charge you forgot about.</h2>
+               <div className="flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm text-amber-100">
+                  <FontAwesomeIcon icon={faCircleInfo} className="mt-0.5 shrink-0" />
+                  <p>SubTrack helps you monitor subscriptions and spending. It does not cancel services for you.</p>
                </div>
-            </div>
-            <div className='flex gap-4 ' >
-               <FontAwesomeIcon icon={faCircleInfo} className=' text-orange-500 ' />
-               <p className='text-sm text-(--fill-warning) ' >SubTrack helps you monitor subscriptions and spending, it doesn't manage or cancel them for you. To cancel a subscription, you'll still need to do it directly through that service.</p>
-            </div>
-         </section>
+            </section>
 
-         {/* Login card */}
-         {show_form === 'login' && (
-            <section className="lg:w-1/3 w-full h-full bg-(--surface-1) lg:rounded-2xl border border-(--border) p-8">
-               <LoginForm
-                  set_show_form={set_show_form}
-               />
+            <section className="surface-card flex items-center p-6 sm:p-8">
+               <div className="w-full">
+                  {show_form === 'login' && <LoginForm set_show_form={set_show_form} />}
+                  {show_form === 'register' && <RegisterForm set_show_form={set_show_form} />}
+                  {show_form === 'forgot' && <RecoverAccountForm set_show_form={set_show_form} />}
+               </div>
             </section>
-         )}
-         
-         {/* Register card */}
-         {show_form === 'register' && (
-            <section className="lg:w-1/3 w-full h-full bg-(--surface-1) lg:rounded-2xl border border-(--border) p-8" >
-               <RegisterForm 
-                  set_show_form={set_show_form}
-               />
-            </section>
-         )}
-
-         {/* Forgot password card */}
-         {show_form === 'forgot' && (
-            <section className="lg:w-1/3 w-full h-full bg-(--surface-1) lg:rounded-2xl border border-(--border) p-8" >
-               <RecoverAccountForm
-                  set_show_form={set_show_form}
-               />
-            </section>
-         )}
+         </div>
       </main>
    );
 } 

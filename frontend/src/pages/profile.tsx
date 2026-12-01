@@ -131,75 +131,84 @@ export default function Profile() {
    }
 
    return (
-      <main className="w-full bg-(--surface-1) rounded-md gap-4 flex flex-col py-4 md:py-10 px-4 md:px-50 border border-(--border-primary) h-full">
-         {/* Name */}
-         <form onSubmit={save_name} className="flex flex-col gap-1">
-            <label htmlFor="name" className="block text-(--text-primary) " >Name</label>
-            <div className={` ${edit_mode === 'name' ? 'flex-col md:flex-row' : ''} flex gap-4 items-center`} >
-               <input type="text" value={edit_mode === 'name' ? new_name : ''} onChange={(e)=> set_new_name(e.target.value)} placeholder={name} disabled={edit_mode !== 'name'} className={` ${edit_mode === 'name' ? 'opacity-100' : 'opacity-50'} bg-(--surface-2) w-full p-2 rounded-md border border-(--border-primary) text-(--text-primary) focus:outline-none focus:ring-2 focus:ring-(--fill-primary) focus:border-transparent`} />
-               {edit_mode === 'name' ? (
-                  <div className="flex gap-4" >
-                     <button type="submit" className="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 active:bg-green-700">{saving_name ? 'Saving...' : 'Save'}</button>
-                     <button onClick={() => set_edit_mode('')} className="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 active:bg-gray-700">Cancel</button>
+      <div className="flex w-full flex-col gap-6">
+         <section className="space-y-1">
+            <p className="text-sm font-medium text-(--fill-accent)">Account</p>
+            <h1 className="page-title">Profile</h1>
+            <p className="text-sm text-(--text-muted)">Manage your name, email, and password.</p>
+         </section>
+
+         <div className="surface-card mx-auto w-full max-w-3xl p-5 sm:p-8">
+            <div className="flex flex-col gap-6">
+               <form onSubmit={save_name} className="flex flex-col gap-2">
+                  <label htmlFor="name" className="text-sm font-medium text-(--text-secondary)">Name</label>
+                  <div className={`flex gap-3 ${edit_mode === 'name' ? 'flex-col sm:flex-row sm:items-center' : 'items-center'}`}>
+                     <input type="text" value={edit_mode === 'name' ? new_name : ''} onChange={(e) => set_new_name(e.target.value)} placeholder={name} disabled={edit_mode !== 'name'} className={`${edit_mode === 'name' ? 'opacity-100' : 'opacity-60'} w-full rounded-xl px-4 py-3 text-sm`} />
+                     {edit_mode === 'name' ? (
+                        <div className="flex gap-2">
+                           <button type="submit" className="rounded-xl bg-green-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-green-500">{saving_name ? 'Saving...' : 'Save'}</button>
+                           <button type="button" onClick={() => set_edit_mode('')} className="rounded-xl border border-(--border) bg-(--surface-2) px-4 py-2.5 text-sm text-(--text-secondary)">Cancel</button>
+                        </div>
+                     ) : (
+                        <button type="button" onClick={() => set_edit_mode('name')} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-(--border) bg-(--surface-2) text-(--fill-accent) hover:text-blue-400" aria-label="Edit name">
+                           <FontAwesomeIcon icon={faPenToSquare} />
+                        </button>
+                     )}
                   </div>
-               ) : (
-                  <FontAwesomeIcon icon={faPenToSquare} onClick={() => set_edit_mode('name')} className=" text-xl text-(--fill-accent) hover:text-blue-400 active:text-(--fill-accent) cursor-pointer" />
+               </form>
+
+               <form onSubmit={edit_password_verify_code} className="flex flex-col gap-2">
+                  <label htmlFor="current_password" className="text-sm font-medium text-(--text-secondary)">Current Password</label>
+                  <div className={`flex gap-3 ${edit_mode === 'password' ? 'flex-col sm:flex-row sm:items-center' : 'items-center'}`}>
+                     <input type="password" value={current_password} placeholder="••••••••" onChange={(e) => set_current_password(e.target.value)} disabled={edit_mode !== 'password'} className={`${edit_mode === 'password' ? 'opacity-100' : 'opacity-60'} w-full rounded-xl px-4 py-3 text-sm`} />
+                     {edit_mode === 'password' ? (
+                        <div className="flex gap-2">
+                           <button type="button" onClick={edit_password_send_code} className="rounded-xl bg-green-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-green-500 whitespace-nowrap">{password_sending_code ? 'Sending...' : 'Send code'}</button>
+                           <button type="button" onClick={() => set_edit_mode('')} className="rounded-xl border border-(--border) bg-(--surface-2) px-4 py-2.5 text-sm text-(--text-secondary)">Cancel</button>
+                        </div>
+                     ) : (
+                        <button type="button" onClick={() => set_edit_mode('password')} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-(--border) bg-(--surface-2) text-(--fill-accent) hover:text-blue-400" aria-label="Edit password">
+                           <FontAwesomeIcon icon={faPenToSquare} />
+                        </button>
+                     )}
+                  </div>
+               </form>
+
+               {edit_mode === 'password' && (
+                  <div className="flex flex-col gap-2">
+                     <label htmlFor="new_password" className="text-sm font-medium text-(--text-secondary)">New Password</label>
+                     <input type="password" value={new_password} placeholder="••••••••" onChange={(e) => set_new_password(e.target.value)} className="w-full rounded-xl px-4 py-3 text-sm" />
+                  </div>
+               )}
+
+               <form onSubmit={edit_email_verify_code} className="flex flex-col gap-2">
+                  <label htmlFor="email" className="text-sm font-medium text-(--text-secondary)">Email</label>
+                  <div className={`flex gap-3 ${edit_mode === 'email' ? 'flex-col sm:flex-row sm:items-center' : 'items-center'}`}>
+                     <input type="email" value={edit_mode === 'email' ? new_email : ''} onChange={(e) => set_new_email(e.target.value)} placeholder={email} disabled={edit_mode !== 'email'} className={`${edit_mode === 'email' ? 'opacity-100' : 'opacity-60'} w-full rounded-xl px-4 py-3 text-sm`} />
+                     {edit_mode === 'email' ? (
+                        <div className="flex gap-2">
+                           <button type="button" onClick={edit_email_send_code} className="rounded-xl bg-green-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-green-500 whitespace-nowrap">{email_sending_code ? 'Sending...' : 'Send code'}</button>
+                           <button type="button" onClick={() => set_edit_mode('')} className="rounded-xl border border-(--border) bg-(--surface-2) px-4 py-2.5 text-sm text-(--text-secondary)">Cancel</button>
+                        </div>
+                     ) : (
+                        <button type="button" onClick={() => set_edit_mode('email')} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-(--border) bg-(--surface-2) text-(--fill-accent) hover:text-blue-400" aria-label="Edit email">
+                           <FontAwesomeIcon icon={faPenToSquare} />
+                        </button>
+                     )}
+                  </div>
+               </form>
+
+               {code_enabled && (
+                  <form onSubmit={edit_password_verify_code} className="surface-panel mx-auto flex w-full max-w-md flex-col gap-3 p-4">
+                     <label htmlFor="code" className="text-sm font-medium text-(--text-secondary)">Enter 6-digit code sent to your email</label>
+                     <div className="flex flex-col gap-3 sm:flex-row">
+                        <input type="text" placeholder="••••••" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" value={code} required onChange={(e) => set_code(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))} className="w-full rounded-xl px-4 py-3 text-center tracking-[0.4em] text-sm" />
+                        <button type="submit" className="rounded-xl bg-green-600 px-4 py-3 text-sm font-medium text-white hover:bg-green-500 whitespace-nowrap">{verifying_code ? 'Verifying...' : 'Submit'}</button>
+                     </div>
+                  </form>
                )}
             </div>
-         </form>
-
-         {/* Password */}
-         <form onSubmit={edit_password_verify_code} className="flex flex-col gap-1">
-            <label htmlFor="current_password" className="text-(--text-primary) " >Current Password</label>
-            <div className={` ${edit_mode === 'password' ? 'flex-col md:flex-row' : ''} flex gap-4 items-center`} >
-               <input type="password" value={current_password} placeholder="••••••••" onChange={(e)=> set_current_password(e.target.value)} disabled={edit_mode !== 'password'} className={` ${edit_mode === 'password' ? 'opacity-100' : 'opacity-50'} bg-(--surface-2) w-full p-2 rounded-md border border-(--border-primary) text-(--text-primary) focus:outline-none focus:ring-2 focus:ring-(--fill-primary) focus:border-transparent`} />
-               {edit_mode === 'password' ? (
-                  <div className="flex gap-4" >
-                     <button type="submit" onClick={edit_password_send_code} className="py-2 px-4 bg-green-500 text-white rounded-md hover:bg-green-600 active:bg-green-700 text-nowrap">{password_sending_code ? 'Sending code...' : 'Send code'}</button>
-                     <button onClick={() => set_edit_mode('')} className="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 active:bg-gray-700">Cancel</button>
-                  </div>
-               ) : (
-                  <FontAwesomeIcon icon={faPenToSquare} onClick={() => set_edit_mode('password')} className=" text-xl text-(--fill-accent) hover:text-blue-400 active:text-(--fill-accent) cursor-pointer" />
-               )}
-            </div>
-         </form>
-
-         {/* New Password */}
-         {edit_mode === 'password' && (
-            <section className="flex flex-col gap-1">
-               <label htmlFor="new_password" className="text-(--text-primary) " >New Password</label>
-               <div className="relative flex gap-4 items-center" >
-                  <input type="password" value={new_password} placeholder="••••••••" onChange={(e) => set_new_password(e.target.value)} disabled={edit_mode !== 'password'} className={` ${edit_mode === 'password' ? 'opacity-100' : 'opacity-50'} bg-(--surface-2) w-full p-2 rounded-md border border-(--border-primary) text-(--text-primary) focus:outline-none focus:ring-2 focus:ring-(--fill-primary) focus:border-transparent`} />
-               </div>
-            </section>
-         )}
-
-         {/* Email */}
-         <form onSubmit={edit_email_verify_code} className="flex flex-col gap-1">
-            <label htmlFor="email" className=" text-(--text-primary) " >Email</label>
-            <div className={` ${edit_mode === 'email' ? 'flex-col md:flex-row' : ''} flex gap-4 items-center`} >
-               <input type="email" value={edit_mode === 'email' ? new_email : ''} onChange={(e)=> set_new_email(e.target.value)} placeholder={email} disabled={edit_mode !== 'email'} className={` ${edit_mode === 'email' ? 'opacity-100' : 'opacity-50'} bg-(--surface-2) w-full p-2 rounded-md border border-(--border-primary) text-(--text-primary) focus:outline-none focus:ring-2 focus:ring-(--fill-primary) focus:border-transparent`} />
-               {edit_mode === 'email' ? (
-                  <div className="flex gap-4" >
-                     <button type="submit" onClick={edit_email_send_code} className="px-4 py-2 bg-green-500 text-white rounded-md text-nowrap hover:bg-green-600 active:bg-green-700">{email_sending_code ? 'Sending code...' : 'Send code'}</button>
-                     <button onClick={() => set_edit_mode('')} className="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 active:bg-gray-700">Cancel</button>
-                  </div>
-               ) : (
-                  <FontAwesomeIcon icon={faPenToSquare} onClick={() => set_edit_mode('email')} className=" text-xl text-(--fill-accent) hover:text-blue-400 active:text-(--fill-accent) cursor-pointer" />
-               )}
-            </div>
-         </form>
-      
-         {/* Input code */}
-         {code_enabled && (
-            <form onSubmit={edit_password_verify_code} className="flex flex-col w-full md:w-1/2 place-self-center gap-1">
-               <label htmlFor="code" className="text-(--text-primary) text-sm " >Enter 6 digit code sent to your email</label>
-               <div className="relative flex gap-5 items-center" >
-                  <input type="text" placeholder="******" inputMode='numeric' pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" value={code} required onChange={(e) => set_code(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))} disabled={!code_enabled} className={` ${code_enabled ? 'opacity-100' : 'opacity-50'} text-center tracking-[0.5rem] bg-(--surface-2) w-full p-2 rounded-md border border-(--border-primary) text-(--text-primary) focus:outline-none focus:ring-2 focus:ring-(--fill-primary) focus:border-transparent`} />
-                  <button type="submit" className={` px-4 py-2 bg-green-500 text-white rounded-md text-nowrap hover:bg-green-600 active:bg-green-700`}>{verifying_code ? 'Verifying code...' : 'Submit'}</button>
-               </div>
-            </form>
-         )}
-      </main>
+         </div>
+      </div>
    )
 }

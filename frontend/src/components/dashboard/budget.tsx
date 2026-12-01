@@ -23,8 +23,8 @@ export default function Budget() {
    const usd_bar_width = (budget.usd_spent / usd_safe_max) * 100;
 
    return (
-      <main className="bg-(--surface-2) rounded-lg p-4 border border-(--border) flex flex-col gap-3 ">
-         <h1 className="text-lg" >Budget this month</h1>
+      <section className="surface-card flex flex-col gap-4 p-5">
+         <h2 className="text-lg font-semibold text-(--text-primary)">Budget This Month</h2>
 
          {/* PHP budget this month */}
          <section className="flex flex-col gap-2" >
@@ -65,6 +65,6 @@ export default function Budget() {
                </div>
             </div>
          </section>
-      </main>
+      </section>
    )
 }
