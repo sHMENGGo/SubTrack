@@ -10,6 +10,7 @@ export default function RecoverAccountForm(props: any) {
    const [password, set_password] = useState('');
    const [show_password, set_show_password] = useState(false);
    const [sending_recover_code, set_sending_recover_code] = useState(false)
+   const [code_sent, set_code_sent] = useState(false)
 
    // Recover password send code
    const send_code = async (e: React.FormEvent)=> {
@@ -25,6 +26,7 @@ export default function RecoverAccountForm(props: any) {
             body: JSON.stringify({ email })
          })
          toast.success(data.message)
+         set_code_sent(true)
       } catch(err: any) {
          toast.error(err.message)
          console.log('Error sending code: ', err)
@@ -36,6 +38,7 @@ export default function RecoverAccountForm(props: any) {
    const [verifying, set_verifying] = useState(false)
    const verify_code = async (e: React.FormEvent)=> {
       e.preventDefault()
+      if (!code_sent) { toast.error('Please click Send Code first.'); return }
       set_verifying(true)
       try {
          const data = await custom_fetch('recover/verify_code', {
@@ -64,7 +67,7 @@ export default function RecoverAccountForm(props: any) {
             <div>
                <label htmlFor="email" className="block text-sm font-medium text-(--text-muted) mb-1.5" >Email</label>
                <div className="flex justify-between items-center gap-2" >
-                  <input type="email" id="email" value={email} onChange={(e) => set_email(e.target.value)} placeholder="name@example.com" required autoFocus  className="w-full px-4 py-2.5 rounded-lg text-sm" />
+                  <input type="email" id="email" value={email} onChange={(e) => { set_email(e.target.value); set_code_sent(false) }} placeholder="name@example.com" required autoFocus  className="w-full px-4 py-2.5 rounded-lg text-sm" />
                   <button type='button' onClick={(e: any)=> send_code(e)} disabled={sending_recover_code} className=" text-sm md:text-sm font-semibold bg-(--fill-accent) rounded-lg text-nowrap p-2 text-(--text-primary) hover:bg-blue-500 active:bg-(--fill-accent) cursor-pointer transition-colors">{sending_recover_code ? 'Sending Code...' : 'Send Code'}</button>
                </div>
                <input type="text" id="code" value={code} inputMode='numeric' pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" onChange={(e) => set_code(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))} placeholder="******" required  className="w-full text-center tracking-[0.5rem] px-4 py-2.5 rounded-lg text-sm mt-2" />
