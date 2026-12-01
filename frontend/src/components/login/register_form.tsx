@@ -17,7 +17,11 @@ export default function RegisterForm(props: any) {
    const [show_confirm_password, set_show_confirm_password] = useState(false)
    const send_code = async (e: React.FormEvent) => {
       e.preventDefault()
-      if (password !== confirm_password) {toast.error("Password doesn't match."); return}
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+         toast.error('Please enter a valid email address.')
+         return
+      }
+      if (password !== confirm_password) { toast.error("Password doesn't match."); return }
       set_sending_code(true)
       try {
          const data = await custom_fetch('register/send_code', {

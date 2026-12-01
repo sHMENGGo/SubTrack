@@ -8,14 +8,16 @@ export default function RecoverAccountForm(props: any) {
    const [email, set_email] = useState('');
    const [code, set_code] = useState('');
    const [password, set_password] = useState('');
-   const [confirm_password, set_confirm_password] = useState('');
    const [show_password, set_show_password] = useState(false);
-   const [show_confirm_password, set_show_confirm_password] = useState(false);
    const [sending_recover_code, set_sending_recover_code] = useState(false)
 
    // Recover password send code
-   const send_code = async (e: React.SubmitEvent)=> {
+   const send_code = async (e: React.FormEvent)=> {
       e.preventDefault()
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+         toast.error('Please enter a valid email address.')
+         return
+      }
       set_sending_recover_code(true)
       try {
          const data = await custom_fetch('recover/send_code', {
@@ -34,7 +36,6 @@ export default function RecoverAccountForm(props: any) {
    const [verifying, set_verifying] = useState(false)
    const verify_code = async (e: React.FormEvent)=> {
       e.preventDefault()
-      if (password !== confirm_password) {toast.error("Password doesn't match."); return}
       set_verifying(true)
       try {
          const data = await custom_fetch('recover/verify_code', {
@@ -71,23 +72,12 @@ export default function RecoverAccountForm(props: any) {
 
             {/* New password Input */}
             <div className='relative' >
-               <label htmlFor="password" className="block text-sm font-medium text-(--text-muted) mb-1.5" >Password</label>
+               <label htmlFor="password" className="block text-sm font-medium text-(--text-muted) mb-1.5" >New Password</label>
                <input type={show_password ? 'text' : 'password'} id="password" value={password} onChange={(e) => set_password(e.target.value)} placeholder="••••••••" required  className="w-full px-4 py-2.5 rounded-lg text-sm" />
                {show_password ? (
                   <FontAwesomeIcon icon={faEye} onClick={()=> set_show_password(false)}  className='text-(--text-muted) text-sm absolute right-2 top-[55%] cursor-pointer hover:text-(--text-secondary) ' />
                ) : (
                   <FontAwesomeIcon icon={faEyeSlash} onClick={()=> set_show_password(true)}  className='text-(--text-muted) text-sm absolute right-2 top-[55%] cursor-pointer hover:text-(--text-secondary) ' />
-               )}
-            </div>
-
-            {/* Confirm new password input */}
-            <div className='relative' >
-               <label htmlFor="confirmPassword" className="block text-sm font-medium text-(--text-muted) mb-1.5" >Confirm Password</label>
-               <input type={show_confirm_password ? 'text' : 'password'} id="confirmPassword" value={confirm_password} onChange={(e) => set_confirm_password(e.target.value)} placeholder="••••••••" required  className="w-full px-4 py-2.5 rounded-lg text-sm" />
-               {show_confirm_password ? (
-                  <FontAwesomeIcon icon={faEye} onClick={()=> set_show_confirm_password(false)}  className='text-(--text-muted) text-sm absolute right-2 top-[55%] cursor-pointer hover:text-(--text-secondary) ' />
-               ) : (
-                  <FontAwesomeIcon icon={faEyeSlash} onClick={()=> set_show_confirm_password(true)}  className='text-(--text-muted) text-sm absolute right-2 top-[55%] cursor-pointer hover:text-(--text-secondary) ' />
                )}
             </div>
 
